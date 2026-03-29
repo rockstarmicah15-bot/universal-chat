@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC — Mentor Profiles</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.content{flex:1;display:flex;overflow:hidden;background:var(--bg-secondary)}
+.mentor-main{flex:1;overflow-y:auto;padding:32px}
+.mentor-feed{width:300px;background:rgba(30,31,34,0.95);backdrop-filter:blur(20px);border-left:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;flex-shrink:0}
+.mf-hdr{padding:18px 16px 12px;border-bottom:1px solid rgba(255,255,255,0.07);font-family:var(--font-display);font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.mf-scroll{flex:1;overflow-y:auto;padding:12px}
+.post-card{background:rgba(43,45,49,0.8);border:1px solid rgba(255,255,255,0.07);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:all .2s}
+.post-card:hover{border-color:rgba(88,101,242,0.3)}
+.post-img{width:100%;height:140px;object-fit:cover;display:block;background:linear-gradient(135deg,var(--blurple),var(--cyan))}
+.post-img-placeholder{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:40px}
+.post-body{padding:10px 12px}
+.post-author{font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.post-text{font-size:12px;color:var(--text-secondary);line-height:1.5}
+.post-actions{display:flex;gap:14px;padding:8px 12px;border-top:1px solid rgba(255,255,255,0.05)}
+.post-act{font-size:13px;cursor:pointer;color:var(--text-muted);transition:color .18s;background:none;border:none;display:flex;align-items:center;gap:4px;font-family:var(--font-body)}
+.post-act:hover{color:var(--text-primary)}
+.srch-bar{position:relative;max-width:480px;margin-bottom:24px}
+.srch-bar input{width:100%;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:12px 16px 12px 44px;font-size:14px;color:var(--text-primary);outline:none;font-family:var(--font-body);transition:all .3s}
+.srch-bar input:focus{border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,0.18)}
+.srch-bar .s-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--text-muted)}
+.mnt-card{display:flex;align-items:center;gap:14px;padding:16px 18px;background:rgba(43,45,49,0.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.07);border-radius:14px;margin-bottom:10px;transition:all .2s var(--ease-back);animation:slideUp .4s var(--ease) both}
+.mnt-card:hover{border-color:rgba(88,101,242,0.3);transform:translateX(4px)}
+.mnt-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--blurple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#fff;font-family:var(--font-display);flex-shrink:0;position:relative}
+.mnt-av .glow-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;animation:ringGlow 2s ease-in-out infinite alternate}
+@keyframes ringGlow{from{border-color:rgba(0,212,255,0.4);box-shadow:0 0 10px rgba(0,212,255,0.2)}to{border-color:rgba(88,101,242,0.6);box-shadow:0 0 20px rgba(88,101,242,0.3)}}
+.mnt-info{flex:1}
+.mnt-name{font-size:15px;font-weight:600;margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.mnt-email{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:8px}
+.mnt-btns{display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div id="toast"></div>
+<div class="app-shell">
+  <nav class="nav-rail">
+    <a href="index.html" class="nav-logo"><svg width="26" height="26" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M20 9v3M20 28v3M9 20h3M28 20h3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <div class="nav-sep"></div>
+    <a href="discovery.html" class="nav-item" data-tooltip="Discovery">🌐</a>
+    <a href="schools.html" class="nav-item active" data-tooltip="Mentorship">🎓</a>
+    <a href="vortex.html" class="nav-item" data-tooltip="Vortex">⚡</a>
+    <a href="church.html" class="nav-item" data-tooltip="Cell Chat">⛪</a>
+    <div class="nav-sep"></div>
+    <div class="nav-bottom">
+      <a href="settings.html" class="nav-item" data-tooltip="Settings">⚙️</a>
+      <div class="nav-avatar" id="navAv">G<div class="nav-status"></div></div>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="mentor-main">
+      <div style="font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:4px">Mentor Profiles</div>
+      <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:13px;margin-bottom:24px" id="schoolLabel">// All mentors</div>
+      <div class="srch-bar"><span class="s-ico">🔍</span><input id="mentorSearch" placeholder="Search mentors by name…" oninput="filterMentors(this.value)"></div>
+      <div id="mentorList"></div>
+    </div>
+    <div class="mentor-feed">
+      <div class="mf-hdr">📸 Mentor Posts</div>
+      <div class="mf-scroll" id="postFeed"></div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+const MENTORS=[
+  {name:'Pastor James',email:'pastor.james@ucc.com',school:'Kingdom School',role:'Lead Mentor',assigned:true,emoji:'👨‍💼',school_id:'kingdom'},
+  {name:'Apostle Sarah',email:'sarah.k@ucc.com',school:'Prophetic School',role:'Group Mentor',assigned:true,emoji:'👩‍💼',school_id:'prophetic'},
+  {name:'Bro. Michael',email:'mike@ucc.com',school:'Evangelism School',role:'Mentor',assigned:false,emoji:'👦',school_id:'evangelism'},
+  {name:'Sis. Grace',email:'grace@ucc.com',school:'Worship Academy',role:'Mentor',assigned:true,emoji:'👩',school_id:'worship'},
+  {name:'Elder David',email:'david@ucc.com',school:'Kingdom School',role:'Senior Mentor',assigned:false,emoji:'👴',school_id:'kingdom'},
+  {name:'Deacon Ruth',email:'ruth@ucc.com',school:'Prayer Institute',role:'Group Mentor',assigned:true,emoji:'👩‍🦱',school_id:'prayer'},
+  {name:'Prophet Joel',email:'joel@ucc.com',school:'Prophetic School',role:'Lead Mentor',assigned:true,emoji:'👨',school_id:'prophetic'},
+  {name:'Sis. Mary',email:'mary@ucc.com',school:'Leadership College',role:'Mentor',assigned:false,emoji:'👩‍🦳',school_id:'leadership'},
+];
+const POSTS=[
+  {author:'Pastor James',emoji:'👨‍💼',text:'Today\'s session on Kingdom principles was powerful! Remember: you are called to reign. 🙏',icon:'👑',likes:24,comments:7,time:'2h'},
+  {author:'Apostle Sarah',emoji:'👩‍💼',text:'Prophetic class reminder: Submit your visions journal by Sunday. The Spirit is moving! ✨',icon:'🔮',likes:31,comments:12,time:'4h'},
+  {author:'Sis. Grace',emoji:'👩',text:'Worship practice was INCREDIBLE today. God inhabits our praise! 🎵🔥',icon:'🎵',likes:18,comments:5,time:'6h'},
+  {author:'Prophet Joel',emoji:'👨',text:'New teaching series starting Monday: "Hearing God\'s Voice in 2025" 👂🙌',icon:'📖',likes:42,comments:19,time:'1d'},
+];
+
+function renderMentors(data){
+  document.getElementById('mentorList').innerHTML=data.map((m,i)=>`
+    <div class="mnt-card" style="animation-delay:${i*.07}s">
+      <div class="mnt-av">${m.emoji}<div class="glow-ring"></div></div>
+      <div class="mnt-info">
+        <div class="mnt-name glow-mentor">${m.name} ${m.assigned?'<span class="badge badge-green">✓ Assigned</span>':''}</div>
+        <div class="mnt-email">✉ ${m.email} · ${m.school}</div>
+        ${m.assigned?`<div class="mnt-btns">
+          <button class="btn btn-cyan btn-sm" onclick="toast('📞 Calling ${m.name}…','suc')">📞 Voice Call</button>
+          <button class="btn btn-primary btn-sm" onclick="toast('💬 Opening chat with ${m.name}…','suc')">💬 Message</button>
+        </div>`:`<div><span class="badge badge-blurple">${m.role}</span></div>`}
+      </div>
+    </div>`).join('');
+}
+function filterMentors(q){const lq=q.toLowerCase();renderMentors(MENTORS.filter(m=>m.name.toLowerCase().includes(lq)||m.email.toLowerCase().includes(lq)));}
+
+// Filter by school from URL
+const params=new URLSearchParams(location.search);
+const schoolId=params.get('school');
+const filtered=schoolId?MENTORS.filter(m=>m.school_id===schoolId):MENTORS;
+if(schoolId){document.getElementById('schoolLabel').textContent=`// ${filtered[0]?.school||schoolId} mentors`;}
+renderMentors(filtered);
+
+// Render posts
+document.getElementById('postFeed').innerHTML=POSTS.map(p=>`
+  <div class="post-card">
+    <div class="post-img-placeholder" style="background:linear-gradient(135deg,rgba(88,101,242,0.3),rgba(0,212,255,0.2))">${p.icon}</div>
+    <div class="post-body">
+      <div class="post-author">${p.emoji} <span class="glow-mentor">${p.author}</span> <span style="color:var(--text-muted);font-weight:400">· ${p.time}</span></div>
+      <div class="post-text">${p.text}</div>
+    </div>
+    <div class="post-actions">
+      <button class="post-act" onclick="this.textContent='❤️ '+(parseInt(this.textContent.split(' ')[1]||p.likes)+1);toast('Liked!')">❤️ ${p.likes}</button>
+      <button class="post-act" onclick="toast('Comments coming soon!')">💬 ${p.comments}</button>
+      <button class="post-act" onclick="toast('Shared!')">🔗 Share</button>
+    </div>
+  </div>`).join('');
+
+const u=JSON.parse(localStorage.getItem('ucc_user')||'null');
+if(u)document.getElementById('navAv').innerHTML=(u.name||'G')[0].toUpperCase()+'<div class="nav-status"></div>';
+</script>
+</body>
+</html>

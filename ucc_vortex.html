@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC — Vortex Feed</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.content{flex:1;overflow-y:auto;background:var(--bg-secondary);display:flex;flex-direction:column}
+.vortex-wrap{max-width:560px;width:100%;margin:0 auto;padding:32px 16px 100px}
+.vtx-hdr{text-align:center;margin-bottom:32px;animation:slideUp .5s var(--ease) both}
+.vtx-title{font-family:var(--font-display);font-size:36px;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--blurple-light),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px}
+.vtx-sub{font-size:13px;color:var(--text-muted);font-family:var(--font-mono)}
+/* Stories */
+.stories-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:24px}
+.stories-row::-webkit-scrollbar{height:0}
+.story{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;flex-shrink:0}
+.story-ring{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--pink),var(--blurple));padding:2px;flex-shrink:0}
+.story-av{width:100%;height:100%;border-radius:50%;background:var(--bg-secondary);display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid var(--bg-secondary)}
+.story-name{font-size:11px;color:var(--text-muted);font-family:var(--font-mono);text-align:center;white-space:nowrap}
+/* Post card */
+.post{background:rgba(43,45,49,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.07);border-radius:20px;overflow:hidden;margin-bottom:16px;animation:slideUp .5s var(--ease) both;transition:border-color .2s}
+.post:hover{border-color:rgba(88,101,242,0.25)}
+.post-head{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.post-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blurple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;font-family:var(--font-display);flex-shrink:0}
+.post-author-name{font-weight:600;font-size:14px;margin-bottom:2px}
+.post-time{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.post-menu{margin-left:auto;cursor:pointer;color:var(--text-muted);font-size:18px;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;transition:.18s}
+.post-menu:hover{background:rgba(255,255,255,0.08);color:var(--text-primary)}
+.post-media{width:100%;aspect-ratio:4/3;object-fit:cover;background:linear-gradient(135deg,rgba(88,101,242,0.25),rgba(0,212,255,0.2));display:flex;align-items:center;justify-content:center;font-size:60px}
+.post-caption{padding:12px 16px 8px;font-size:14px;color:var(--text-primary);line-height:1.6}
+.post-caption .mention{color:var(--blurple-light);font-weight:600}
+.post-actions{display:flex;align-items:center;gap:0;padding:8px 10px;border-top:1px solid rgba(255,255,255,0.05)}
+.pa{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:10px;cursor:pointer;font-size:13px;color:var(--text-muted);transition:all .18s;background:none;border:none;font-family:var(--font-body)}
+.pa:hover{background:rgba(255,255,255,0.06);color:var(--text-primary)}
+.pa.liked{color:var(--red)}
+.pa .cnt{font-size:13px}
+.tags-row{display:flex;gap:6px;padding:0 16px 12px;flex-wrap:wrap}
+.vtag{font-size:12px;color:var(--blurple-light);cursor:pointer;font-family:var(--font-mono)}
+.vtag:hover{text-decoration:underline}
+/* FAB */
+.fab{
+  position:fixed;bottom:32px;right:32px;width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--blurple),var(--cyan));
+  color:#fff;border:none;cursor:pointer;font-size:28px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 0 rgba(0,0,0,0.4),0 12px 30px rgba(88,101,242,0.5);
+  transition:all .22s var(--ease-back);z-index:500;
+  animation:fabIn .5s var(--ease-back) .4s both;
+}
+@keyframes fabIn{from{opacity:0;transform:scale(0) rotate(-180deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.fab:hover{transform:translateY(-4px) scale(1.08);box-shadow:0 10px 0 rgba(0,0,0,0.4),0 20px 40px rgba(88,101,242,0.6)}
+.fab:active{transform:scale(.94)}
+/* Post creator modal */
+.creator{padding:0}
+.creator-hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.creator-title{font-family:var(--font-display);font-size:19px;font-weight:700}
+.drop-zone{margin:20px 24px;border:2px dashed rgba(255,255,255,0.15);border-radius:16px;padding:40px 20px;text-align:center;cursor:pointer;transition:all .25s;background:rgba(0,0,0,0.2)}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--blurple);background:rgba(88,101,242,0.08)}
+.drop-ico{font-size:44px;margin-bottom:12px}
+.drop-txt{font-size:14px;color:var(--text-secondary);margin-bottom:4px}
+.drop-sub{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.creator-caption{padding:0 24px 16px}
+.creator-caption textarea{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:12px 15px;font-size:14px;color:var(--text-primary);outline:none;font-family:var(--font-body);resize:none;transition:border-color .3s}
+.creator-caption textarea:focus{border-color:var(--blurple)}
+.creator-footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid rgba(255,255,255,0.07)}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div id="toast"></div>
+<div class="app-shell">
+  <nav class="nav-rail">
+    <a href="index.html" class="nav-logo"><svg width="26" height="26" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M20 9v3M20 28v3M9 20h3M28 20h3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <div class="nav-sep"></div>
+    <a href="discovery.html" class="nav-item" data-tooltip="Discovery">🌐</a>
+    <a href="schools.html" class="nav-item" data-tooltip="Mentorship">🎓</a>
+    <a href="vortex.html" class="nav-item active" data-tooltip="Vortex">⚡</a>
+    <a href="church.html" class="nav-item" data-tooltip="Cell Chat">⛪</a>
+    <div class="nav-sep"></div>
+    <div class="nav-bottom">
+      <a href="settings.html" class="nav-item" data-tooltip="Settings">⚙️</a>
+      <div class="nav-avatar" id="navAv">G<div class="nav-status"></div></div>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="vortex-wrap">
+      <div class="vtx-hdr">
+        <div class="vtx-title">⚡ Vortex</div>
+        <div class="vtx-sub">// community · posts · moments</div>
+      </div>
+      <div class="stories-row" id="storiesRow"></div>
+      <div id="feed"></div>
+    </div>
+  </main>
+</div>
+<button class="fab" onclick="openCreator()" title="Create Post">+</button>
+<script src="shared.js"></script>
+<script>
+const STORIES=[{emoji:'➕',name:'Your Story',mine:true},{emoji:'🔥',name:'Alpha Cell'},{emoji:'🕊️',name:'Grace Cell'},{emoji:'⚡',name:'Omega'},{emoji:'👑',name:'Kingdom'},{emoji:'🎵',name:'Worship'},{emoji:'📢',name:'Evang.'}];
+const POSTS_DATA=[
+  {emoji:'👨‍💼',author:'Pastor James',role:'Cell Papa',time:'2h ago',caption:'What a powerful session today! The presence of God was thick. Remember: "Greater is He that is in you…" 🙏🔥',icon:'✝️',likes:48,comments:14,shares:7,tags:['#CellLife','#Kingdom','#Faith']},
+  {emoji:'👩‍💼',author:'Apostle Sarah',role:'Mentor',time:'4h ago',caption:'Prophetic class testimony: Sister Joy received her breakthrough after years of waiting. God is FAITHFUL! Don\'t give up on your promise. ✨',icon:'🌟',likes:73,comments:22,shares:11,tags:['#Prophetic','#Testimony','#NeverGiveUp']},
+  {emoji:'👩',author:'Sis. Grace',role:'Member',time:'6h ago',caption:'Worship practice hit different today 🎵 We\'re ready for Sunday! Come join Alpha Cell — we have space for YOU. Link in bio!',icon:'🎵',likes:35,comments:9,shares:4,tags:['#Worship','#AlphaCell','#Community']},
+  {emoji:'👦',author:'Bro. Michael',role:'Mentor',time:'1d ago',caption:'Evangelism team just returned from downtown outreach. 12 souls came to Christ today. This is why we do what we do! 🌍❤️',icon:'🌍',likes:91,comments:34,shares:28,tags:['#Evangelism','#Outreach','#Missions']},
+];
+let likes={};
+function buildStories(){document.getElementById('storiesRow').innerHTML=STORIES.map(s=>`<div class="story" onclick="toast('${s.name}\'s story')"><div class="story-ring"><div class="story-av">${s.emoji}</div></div><div class="story-name">${s.name}</div></div>`).join('');}
+function buildFeed(){document.getElementById('feed').innerHTML=POSTS_DATA.map((p,i)=>`
+  <div class="post" style="animation-delay:${i*.1}s">
+    <div class="post-head">
+      <div class="post-av">${p.emoji}</div>
+      <div><div class="post-author-name">${p.author} <span class="badge badge-blurple" style="font-size:10px">${p.role}</span></div><div class="post-time">${p.time}</div></div>
+      <div class="post-menu" onclick="toast('Post options')">•••</div>
+    </div>
+    <div class="post-media">${p.icon}</div>
+    <div class="post-caption">${p.caption}</div>
+    <div class="tags-row">${p.tags.map(t=>`<span class="vtag">${t}</span>`).join('')}</div>
+    <div class="post-actions">
+      <button class="pa" id="like-${i}" onclick="toggleLike(${i},${p.likes})">❤️ <span class="cnt" id="lc-${i}">${p.likes}</span></button>
+      <button class="pa" onclick="toast('Comments coming soon!')">💬 <span class="cnt">${p.comments}</span></button>
+      <button class="pa" onclick="toast('Link copied!','suc')">🔗 <span class="cnt">${p.shares}</span></button>
+    </div>
+  </div>`).join('');}
+function toggleLike(i,base){const btn=document.getElementById('like-'+i);const cnt=document.getElementById('lc-'+i);if(likes[i]){likes[i]=false;cnt.textContent=base;btn.classList.remove('liked');}else{likes[i]=true;cnt.textContent=base+1;btn.classList.add('liked');toast('❤️ Liked!');}}
+function openCreator(){
+  openModal(`<div class="creator">
+    <div class="creator-hdr"><div class="creator-title">📸 Create Post</div><button onclick="closeModal()" style="background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:20px">✕</button></div>
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileIn').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+      <div class="drop-ico">🖼</div>
+      <div class="drop-txt">Click or drag an image here</div>
+      <div class="drop-sub">PNG, JPG, GIF up to 10MB</div>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="handleFile(this.files[0])">
+    <div class="creator-caption"><textarea rows="3" placeholder="What's on your heart? Share with the community…" id="postCaption"></textarea></div>
+    <div class="creator-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="submitPost()">⚡ Post to Vortex</button>
+    </div>
+  </div>`);}
+function handleFile(file){if(!file)return;const dz=document.getElementById('dropZone');dz.innerHTML=`<div style="font-size:13px;color:var(--green)">✅ ${file.name} ready</div>`;}
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag');const f=e.dataTransfer.files[0];if(f)handleFile(f);}
+function submitPost(){const cap=document.getElementById('postCaption')?.value.trim();if(!cap){toast('⚠ Write a caption first!','err');return;}closeModal();toast('🚀 Posted to Vortex!','suc');setTimeout(()=>location.reload(),1500);}
+buildStories();buildFeed();
+const u=JSON.parse(localStorage.getItem('ucc_user')||'null');
+if(u)document.getElementById('navAv').innerHTML=(u.name||'G')[0].toUpperCase()+'<div class="nav-status"></div>';
+</script>
+</body>
+</html>

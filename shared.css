@@ -1,0 +1,490 @@
+/* ═══════════════════════════════════════════════
+   UNIVERSAL CHAT CORE — SHARED GLOBAL STYLES
+   By Coggins
+═══════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Discord-inspired palette */
+  --bg-primary:#313338;
+  --bg-secondary:#2b2d31;
+  --bg-tertiary:#1e1f22;
+  --bg-card:rgba(43,45,49,0.75);
+  --bg-hover:rgba(255,255,255,0.06);
+  --bg-active:rgba(88,101,242,0.3);
+
+  --text-primary:#dbdee1;
+  --text-secondary:#b5bac1;
+  --text-muted:#80848e;
+  --text-link:#00a8fc;
+
+  /* Brand colors */
+  --cyan:#00d4ff;
+  --blurple:#5865f2;
+  --blurple-dark:#4752c4;
+  --blurple-light:#7289da;
+  --green:#3ba55c;
+  --yellow:#faa61a;
+  --red:#ed4245;
+  --pink:#eb459e;
+
+  /* Glow vars */
+  --glow-cyan:0 0 20px rgba(0,212,255,0.5),0 0 40px rgba(0,212,255,0.25),0 0 80px rgba(0,212,255,0.1);
+  --glow-blurple:0 0 20px rgba(88,101,242,0.5),0 0 40px rgba(88,101,242,0.25),0 0 80px rgba(88,101,242,0.1);
+  --glow-pink:0 0 20px rgba(235,69,158,0.5),0 0 40px rgba(235,69,158,0.25);
+
+  /* Typography */
+  --font-display:'Syne',sans-serif;
+  --font-body:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+
+  /* Layout */
+  --sidebar-w:72px;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+  --ease-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+
+html,body{
+  height:100%;
+  overflow:hidden;
+  font-family:var(--font-body);
+  background:var(--bg-tertiary);
+  color:var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ═══════════════════ MILKY WAY STARFIELD ═══════════════════ */
+#starfield{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  pointer-events:none;
+}
+.star-layer{
+  position:absolute;
+  inset:0;
+  background-image:
+    radial-gradient(1px 1px at var(--x1,15%) var(--y1,20%),rgba(255,255,255,0.9) 0%,transparent 100%),
+    radial-gradient(1px 1px at var(--x2,75%) var(--y2,15%),rgba(200,220,255,0.8) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at var(--x3,40%) var(--y3,60%),rgba(255,255,255,0.7) 0%,transparent 100%),
+    radial-gradient(1px 1px at var(--x4,80%) var(--y4,80%),rgba(180,200,255,0.9) 0%,transparent 100%),
+    radial-gradient(2px 2px at var(--x5,25%) var(--y5,90%),rgba(255,255,255,0.6) 0%,transparent 100%);
+}
+.star-layer-1{
+  --x1:10%;--y1:15%;--x2:70%;--y2:8%;--x3:35%;--y3:55%;--x4:85%;--y4:75%;--x5:20%;--y5:88%;
+  animation:drift1 60s ease-in-out infinite alternate;
+}
+.star-layer-2{
+  --x1:60%;--y1:25%;--x2:15%;--y2:45%;--x3:80%;--y3:70%;--x4:5%;--y4:85%;--x5:50%;--y5:10%;
+  opacity:0.7;
+  animation:drift2 80s ease-in-out infinite alternate;
+}
+.star-layer-3{
+  --x1:45%;--y1:5%;--x2:90%;--y2:35%;--x3:20%;--y3:75%;--x4:65%;--y4,50%;--x5:30%;--y5,95%;
+  opacity:0.5;
+  animation:drift3 100s ease-in-out infinite alternate;
+}
+
+/* Dense starfield using canvas-like CSS */
+.star-dense{
+  position:absolute;
+  inset:0;
+  background-image:
+    radial-gradient(circle at 11% 19%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 23% 7%,rgba(200,230,255,0.8) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 37% 33%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 52% 11%,rgba(180,200,255,0.9) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 67% 48%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 79% 23%,rgba(220,240,255,0.7) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 89% 61%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 4% 72%,rgba(200,220,255,0.8) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 18% 84%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 31% 91%,rgba(180,200,255,0.6) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 44% 76%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 58% 63%,rgba(220,240,255,0.9) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 72% 88%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 83% 42%,rgba(200,220,255,0.7) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 94% 17%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 8% 38%,rgba(180,200,255,0.8) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 62% 29%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 76% 74%,rgba(220,240,255,0.6) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 48% 52%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 14% 56%,rgba(200,220,255,0.9) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 27% 44%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 41% 17%,rgba(180,200,255,0.7) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 55% 85%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 69% 6%,rgba(220,240,255,0.8) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 86% 94%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 97% 50%,rgba(200,220,255,0.6) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 2% 13%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 33% 67%,rgba(180,200,255,0.9) 0.5px,transparent 0.5px),
+    radial-gradient(circle at 91% 35%,#fff 0.5px,transparent 0.5px),
+    radial-gradient(circle at 16% 97%,rgba(220,240,255,0.7) 0.5px,transparent 0.5px);
+  animation:twinkle 8s ease-in-out infinite alternate;
+}
+
+.nebula{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 20% 50%,rgba(88,101,242,0.08) 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 20%,rgba(0,212,255,0.06) 0%,transparent 45%),
+    radial-gradient(ellipse at 60% 80%,rgba(235,69,158,0.05) 0%,transparent 40%),
+    radial-gradient(ellipse at 40% 10%,rgba(88,101,242,0.07) 0%,transparent 35%);
+  animation:nebulaDrift 120s ease-in-out infinite alternate;
+}
+
+.shooting-star{
+  position:absolute;
+  width:200px;
+  height:1px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff,rgba(0,212,255,0.8),transparent);
+  border-radius:100px;
+  opacity:0;
+  animation:shoot 8s ease-in-out infinite;
+}
+.shooting-star:nth-child(1){top:15%;left:-10%;animation-delay:2s;transform:rotate(-20deg)}
+.shooting-star:nth-child(2){top:40%;left:-10%;animation-delay:6s;transform:rotate(-15deg);width:150px}
+.shooting-star:nth-child(3){top:70%;left:-10%;animation-delay:11s;transform:rotate(-25deg);width:180px}
+
+@keyframes drift1{0%{transform:translate(0,0) rotate(0deg)}100%{transform:translate(40px,20px) rotate(5deg)}}
+@keyframes drift2{0%{transform:translate(0,0) rotate(0deg)}100%{transform:translate(-30px,40px) rotate(-3deg)}}
+@keyframes drift3{0%{transform:translate(0,0)}100%{transform:translate(20px,-30px) rotate(2deg)}}
+@keyframes twinkle{0%,100%{opacity:1}25%{opacity:0.6}50%{opacity:0.9}75%{opacity:0.5}}
+@keyframes nebulaDrift{0%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.1) rotate(3deg)}100%{transform:scale(0.95) rotate(-2deg)}}
+@keyframes shoot{0%{opacity:0;transform:translateX(0) rotate(-20deg)}5%{opacity:1}20%{opacity:0;transform:translateX(600px) rotate(-20deg)}100%{opacity:0;transform:translateX(600px) rotate(-20deg)}}
+
+/* ═══════════════════ MAIN LAYOUT ═══════════════════ */
+.app-shell{
+  position:relative;
+  z-index:10;
+  display:flex;
+  height:100dvh;
+  width:100%;
+}
+
+/* ═══════════════════ LEFT NAV SIDEBAR ═══════════════════ */
+.nav-rail{
+  width:var(--sidebar-w);
+  background:rgba(30,31,34,0.95);
+  backdrop-filter:blur(20px);
+  border-right:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:16px 0;
+  gap:4px;
+  flex-shrink:0;
+  z-index:100;
+  box-shadow:2px 0 30px rgba(0,0,0,0.4);
+}
+.nav-logo{
+  width:48px;
+  height:48px;
+  border-radius:16px;
+  background:linear-gradient(135deg,var(--blurple),var(--cyan));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--glow-blurple);
+  cursor:pointer;
+  text-decoration:none;
+  animation:logoPulse 4s ease-in-out infinite;
+}
+.nav-logo::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.2),transparent);
+  border-radius:inherit;
+}
+.nav-logo svg{z-index:1;position:relative}
+@keyframes logoPulse{0%,100%{box-shadow:var(--glow-blurple)}50%{box-shadow:var(--glow-cyan)}}
+.nav-sep{
+  width:36px;
+  height:2px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  border-radius:100px;
+  margin:6px 0;
+}
+.nav-item{
+  width:48px;
+  height:48px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  transition:all 0.22s var(--ease-back);
+  position:relative;
+  color:var(--text-muted);
+  background:transparent;
+  border:1px solid transparent;
+  text-decoration:none;
+  font-size:20px;
+}
+.nav-item:hover{
+  background:var(--bg-hover);
+  color:var(--text-primary);
+  border-color:rgba(255,255,255,0.08);
+  transform:scale(1.1) translateY(-2px);
+  border-radius:14px;
+}
+.nav-item.active{
+  background:rgba(88,101,242,0.25);
+  color:var(--blurple-light);
+  border-color:rgba(88,101,242,0.4);
+  box-shadow:0 4px 20px rgba(88,101,242,0.25),inset 0 1px 0 rgba(255,255,255,0.08);
+  border-radius:14px;
+}
+.nav-item::after{
+  content:attr(data-tooltip);
+  position:absolute;
+  left:calc(100% + 12px);
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(20,21,24,0.98);
+  backdrop-filter:blur(10px);
+  color:var(--text-primary);
+  font-size:12px;
+  font-weight:600;
+  padding:6px 12px;
+  border-radius:8px;
+  white-space:nowrap;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 0.2s,transform 0.2s;
+  transform:translateY(-50%) translateX(-8px);
+  border:1px solid rgba(255,255,255,0.08);
+  z-index:1000;
+}
+.nav-item:hover::after{opacity:1;transform:translateY(-50%) translateX(0)}
+.nav-bottom{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:6px}
+.nav-avatar{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--blurple),var(--cyan));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  border:2px solid transparent;
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+  font-size:16px;
+  font-weight:700;
+  color:#fff;
+}
+.nav-avatar:hover{border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+.nav-status{
+  position:absolute;
+  bottom:-1px;
+  right:-1px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--green);
+  border:2px solid var(--bg-tertiary);
+}
+
+/* ═══════════════════ GLASSMORPHISM ═══════════════════ */
+.glass{
+  background:var(--bg-card);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:16px;
+}
+.glass-strong{
+  background:rgba(30,31,34,0.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:16px;
+}
+
+/* ═══════════════════ ROLE GLOWS ═══════════════════ */
+.glow-cell-papa{
+  color:var(--cyan);
+  text-shadow:var(--glow-cyan);
+}
+.glow-mentor{
+  color:var(--blurple-light);
+  text-shadow:0 0 15px rgba(114,137,218,0.7),0 0 30px rgba(114,137,218,0.4);
+}
+.glow-active-bubble{
+  box-shadow:0 0 12px rgba(0,212,255,0.4),0 0 24px rgba(0,212,255,0.2);
+  border-color:rgba(0,212,255,0.3) !important;
+}
+
+/* ═══════════════════ TYPOGRAPHY ═══════════════════ */
+.display{font-family:var(--font-display);font-weight:800}
+.mono{font-family:var(--font-mono)}
+
+/* ═══════════════════ BUTTONS ═══════════════════ */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:10px 20px;
+  border-radius:10px;
+  border:none;
+  cursor:pointer;
+  font-family:var(--font-body);
+  font-size:14px;
+  font-weight:600;
+  transition:all 0.2s var(--ease-back);
+  position:relative;
+  overflow:hidden;
+  text-decoration:none;
+}
+.btn::before{
+  content:'';
+  position:absolute;
+  top:0;left:-100%;
+  width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transition:left 0.4s;
+}
+.btn:hover::before{left:100%}
+.btn-primary{
+  background:linear-gradient(135deg,var(--blurple),var(--blurple-dark));
+  color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,0.4),0 8px 24px rgba(88,101,242,0.35);
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 7px 0 rgba(0,0,0,0.4),0 14px 32px rgba(88,101,242,0.45)}
+.btn-primary:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(0,0,0,0.4)}
+.btn-cyan{
+  background:linear-gradient(135deg,var(--cyan),#0099cc);
+  color:#000;
+  box-shadow:0 4px 0 rgba(0,0,0,0.4),0 8px 24px rgba(0,212,255,0.35);
+}
+.btn-cyan:hover{transform:translateY(-3px);box-shadow:0 7px 0 rgba(0,0,0,0.4),var(--glow-cyan)}
+.btn-ghost{
+  background:rgba(255,255,255,0.07);
+  color:var(--text-primary);
+  border:1px solid rgba(255,255,255,0.1);
+}
+.btn-ghost:hover{background:rgba(255,255,255,0.12);transform:translateY(-2px)}
+.btn-danger{background:linear-gradient(135deg,var(--red),#b63333);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,0.4)}
+.btn-danger:hover{transform:translateY(-2px)}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px}
+.btn-lg{padding:14px 28px;font-size:16px;border-radius:12px}
+
+/* ═══════════════════ INPUTS ═══════════════════ */
+.input{
+  width:100%;
+  background:rgba(0,0,0,0.3);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  padding:12px 16px;
+  font-size:15px;
+  color:var(--text-primary);
+  outline:none;
+  font-family:var(--font-body);
+  transition:all 0.3s;
+}
+.input::placeholder{color:var(--text-muted)}
+.input:focus{
+  border-color:var(--blurple);
+  background:rgba(0,0,0,0.45);
+  box-shadow:0 0 0 3px rgba(88,101,242,0.2),inset 0 0 20px rgba(88,101,242,0.05);
+}
+.input-wrap{position:relative}
+.input-icon{
+  position:absolute;
+  left:14px;top:50%;transform:translateY(-50%);
+  font-size:16px;color:var(--text-muted);
+  pointer-events:none;
+}
+.input.has-icon{padding-left:44px}
+
+/* ═══════════════════ TOAST ═══════════════════ */
+#toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:rgba(30,31,34,0.98);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:100px;
+  padding:10px 22px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--text-primary);
+  z-index:9999;
+  opacity:0;
+  transition:all 0.35s var(--ease);
+  pointer-events:none;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  white-space:nowrap;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.suc{border-color:var(--green);color:var(--green)}
+#toast.err{border-color:var(--red);color:var(--red)}
+
+/* ═══════════════════ AVATAR ═══════════════════ */
+.avatar{
+  border-radius:50%;
+  object-fit:cover;
+  background:linear-gradient(135deg,var(--blurple),var(--cyan));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:700;
+  font-family:var(--font-display);
+  flex-shrink:0;
+}
+
+/* ═══════════════════ BADGE ═══════════════════ */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:100px;
+  font-size:11px;
+  font-weight:700;
+  font-family:var(--font-mono);
+  letter-spacing:0.05em;
+}
+.badge-blurple{background:rgba(88,101,242,0.2);border:1px solid rgba(88,101,242,0.4);color:var(--blurple-light)}
+.badge-cyan{background:rgba(0,212,255,0.15);border:1px solid rgba(0,212,255,0.35);color:var(--cyan)}
+.badge-green{background:rgba(59,165,92,0.2);border:1px solid rgba(59,165,92,0.4);color:#57f287}
+.badge-red{background:rgba(237,66,69,0.2);border:1px solid rgba(237,66,69,0.4);color:var(--red)}
+
+/* ═══════════════════ SCROLLBAR ═══════════════════ */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.12);border-radius:100px}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,0.2)}
+
+/* ═══════════════════ ANIMATIONS ═══════════════════ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(0.9)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes borderGlow{0%,100%{border-color:rgba(88,101,242,0.4)}50%{border-color:rgba(0,212,255,0.4)}}
+
+.anim-slide-up{animation:slideUp 0.5s var(--ease) both}
+.anim-fade{animation:fadeIn 0.4s ease both}
+.anim-pop{animation:popIn 0.35s var(--ease-back) both}
+
+/* Stagger delays */
+.delay-1{animation-delay:0.1s}
+.delay-2{animation-delay:0.2s}
+.delay-3{animation-delay:0.3s}
+.delay-4{animation-delay:0.4s}
+.delay-5{animation-delay:0.5s}

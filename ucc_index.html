@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universal Chat Core — Gateway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#313338;--bg-secondary:#2b2d31;--bg-tertiary:#1e1f22;
+  --bg-card:rgba(43,45,49,0.75);--bg-hover:rgba(255,255,255,0.06);
+  --text-primary:#dbdee1;--text-secondary:#b5bac1;--text-muted:#80848e;
+  --cyan:#00d4ff;--blurple:#5865f2;--blurple-dark:#4752c4;--blurple-light:#7289da;
+  --green:#3ba55c;--yellow:#faa61a;--red:#ed4245;--pink:#eb459e;
+  --glow-cyan:0 0 20px rgba(0,212,255,0.5),0 0 60px rgba(0,212,255,0.2);
+  --glow-blurple:0 0 20px rgba(88,101,242,0.5),0 0 60px rgba(88,101,242,0.2);
+  --font-display:'Syne',sans-serif;--font-body:'Space Grotesk',sans-serif;--font-mono:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(0.16,1,0.3,1);--ease-back:cubic-bezier(0.34,1.56,0.64,1);
+}
+html,body{height:100%;overflow:hidden;font-family:var(--font-body);background:var(--bg-tertiary);color:var(--text-primary);-webkit-font-smoothing:antialiased}
+
+/* ── STARFIELD ── */
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+
+/* ── SCENE LAYER — radiant orbs ── */
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:1;animation:orbFloat ease-in-out infinite alternate}
+.orb-1{width:700px;height:700px;top:-200px;left:-200px;background:radial-gradient(circle,rgba(88,101,242,0.2) 0%,transparent 70%);animation-duration:18s}
+.orb-2{width:600px;height:600px;bottom:-150px;right:-150px;background:radial-gradient(circle,rgba(0,212,255,0.15) 0%,transparent 70%);animation-duration:14s}
+.orb-3{width:400px;height:400px;top:40%;left:40%;background:radial-gradient(circle,rgba(235,69,158,0.1) 0%,transparent 70%);animation-duration:22s;animation-delay:-8s}
+@keyframes orbFloat{0%{transform:translate(0,0) scale(1)}100%{transform:translate(40px,30px) scale(1.15)}}
+
+/* ── NOISE TEXTURE ── */
+.noise{position:fixed;inset:0;z-index:2;opacity:0.025;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ── GRID OVERLAY ── */
+.grid-overlay{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.015) 1px,transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at 50% 50%,black 20%,transparent 75%);
+}
+
+/* ── GATEWAY LAYOUT ── */
+.gateway{
+  position:relative;z-index:10;
+  height:100dvh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+
+/* ── BRANDING LEFT (big visual) ── */
+.brand-side{
+  flex:1;
+  max-width:520px;
+  padding:0 48px;
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+  animation:slideLeft 0.9s var(--ease) both;
+}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.brand-logo{
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.brand-icon{
+  width:72px;
+  height:72px;
+  border-radius:22px;
+  background:linear-gradient(135deg,var(--blurple),var(--cyan));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--glow-blurple);
+  animation:iconPulse 4s ease-in-out infinite;
+  flex-shrink:0;
+}
+.brand-icon::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.25),transparent);border-radius:inherit}
+@keyframes iconPulse{0%,100%{box-shadow:var(--glow-blurple)}50%{box-shadow:var(--glow-cyan)}}
+.brand-name{
+  font-family:var(--font-display);
+  font-size:28px;
+  font-weight:800;
+  line-height:1.15;
+  background:linear-gradient(135deg,#fff 0%,var(--blurple-light) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.brand-tagline{
+  font-size:48px;
+  font-family:var(--font-display);
+  font-weight:800;
+  line-height:1.1;
+  letter-spacing:-1.5px;
+}
+.brand-tagline .hl{
+  background:linear-gradient(135deg,var(--cyan),var(--blurple-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:block;
+}
+.brand-desc{
+  font-size:17px;
+  color:var(--text-secondary);
+  line-height:1.65;
+  max-width:420px;
+}
+.brand-stats{
+  display:flex;
+  gap:28px;
+}
+.stat{text-align:center}
+.stat-num{
+  font-family:var(--font-display);
+  font-size:28px;
+  font-weight:800;
+  background:linear-gradient(135deg,var(--cyan),var(--blurple-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.stat-lbl{font-size:11px;color:var(--text-muted);font-family:var(--font-mono);letter-spacing:0.1em;text-transform:uppercase;margin-top:2px}
+.feature-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 14px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:100px;
+  font-size:12px;color:var(--text-secondary);font-family:var(--font-mono);
+  transition:all 0.2s;
+}
+.pill:hover{background:rgba(88,101,242,0.15);border-color:rgba(88,101,242,0.3);color:var(--blurple-light)}
+.pill-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pillBlink 2s infinite;flex-shrink:0}
+@keyframes pillBlink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ── DIVIDER ── */
+.gateway-div{
+  width:1px;
+  height:420px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,0.12),transparent);
+  flex-shrink:0;
+  margin:0 20px;
+}
+
+/* ── LOGIN CARD ── */
+.login-card{
+  width:100%;
+  max-width:420px;
+  background:rgba(43,45,49,0.85);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;
+  padding:40px 40px 32px;
+  box-shadow:0 40px 100px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.07);
+  position:relative;
+  overflow:hidden;
+  animation:slideRight 0.9s var(--ease) both;
+}
+@keyframes slideRight{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.login-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--blurple),var(--cyan),transparent);
+  animation:topLine 3s ease-in-out infinite alternate;
+}
+@keyframes topLine{0%{opacity:0.5}100%{opacity:1}}
+.login-card::after{
+  content:'';position:absolute;top:-120px;right:-80px;
+  width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(88,101,242,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.card-header{margin-bottom:28px}
+.card-title{
+  font-family:var(--font-display);font-size:26px;font-weight:800;
+  margin-bottom:6px;
+  background:linear-gradient(135deg,var(--text-primary),var(--blurple-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.card-sub{font-size:13px;color:var(--text-muted);font-family:var(--font-mono)}
+
+/* Tabs */
+.auth-tabs{display:flex;gap:0;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:24px}
+.auth-tab{
+  flex:1;padding:11px;text-align:center;cursor:pointer;
+  font-size:13px;font-weight:600;color:var(--text-muted);
+  border-bottom:2px solid transparent;margin-bottom:-1px;
+  transition:all 0.25s;background:none;border-top:none;border-left:none;border-right:none;
+  font-family:var(--font-body);
+}
+.auth-tab.on{color:var(--blurple-light);border-bottom-color:var(--blurple)}
+.auth-tab:hover{color:var(--text-primary)}
+
+/* Fields */
+.field{margin-bottom:16px}
+.field-label{display:block;font-size:11px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;font-family:var(--font-mono)}
+.field-input{
+  width:100%;background:rgba(0,0,0,0.35);
+  border:1px solid rgba(255,255,255,0.08);border-radius:12px;
+  padding:13px 16px;font-size:15px;color:var(--text-primary);
+  outline:none;font-family:var(--font-body);transition:all 0.3s;
+  position:relative;
+}
+.field-input::placeholder{color:rgba(128,132,142,0.7)}
+.field-input:focus{
+  border-color:var(--blurple);
+  background:rgba(0,0,0,0.5);
+  box-shadow:0 0 0 3px rgba(88,101,242,0.18),0 0 20px rgba(88,101,242,0.08);
+}
+.field-wrap{position:relative}
+.field-ico{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);cursor:pointer;font-size:16px;transition:color 0.2s;z-index:1}
+.field-ico:hover{color:var(--text-primary)}
+.field-input.has-r{padding-right:44px}
+
+/* Sign up button */
+.btn-signup{
+  width:100%;padding:14px;margin-top:6px;
+  background:linear-gradient(135deg,var(--blurple) 0%,var(--blurple-dark) 50%,#3a43c0 100%);
+  color:#fff;border:none;border-radius:12px;cursor:pointer;
+  font-family:var(--font-display);font-size:15px;font-weight:700;
+  letter-spacing:0.04em;text-transform:uppercase;
+  transition:all 0.22s var(--ease-back);
+  box-shadow:0 5px 0 rgba(0,0,0,0.5),0 10px 30px rgba(88,101,242,0.4);
+  position:relative;overflow:hidden;
+}
+.btn-signup::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);transition:left 0.45s}
+.btn-signup::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0.1) 0%,transparent 60%);border-radius:inherit}
+.btn-signup:hover{transform:translateY(-3px);box-shadow:0 8px 0 rgba(0,0,0,0.5),0 16px 40px rgba(88,101,242,0.5)}
+.btn-signup:hover::before{left:100%}
+.btn-signup:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,0.5)}
+
+/* Divider */
+.or-div{
+  display:flex;align-items:center;gap:12px;
+  margin:18px 0;font-size:12px;color:var(--text-muted);font-family:var(--font-mono);
+}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.08)}
+
+/* Google button */
+.btn-google{
+  width:100%;padding:13px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.1);border-radius:12px;
+  color:var(--text-primary);cursor:pointer;
+  font-family:var(--font-body);font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  transition:all 0.2s var(--ease-back);
+}
+.btn-google:hover{background:rgba(255,255,255,0.09);border-color:rgba(255,255,255,0.18);transform:translateY(-2px)}
+.btn-google:active{transform:translateY(0)}
+.google-icon{width:20px;height:20px;flex-shrink:0}
+
+/* Error */
+.auth-err{font-size:12px;color:var(--red);min-height:18px;text-align:center;font-family:var(--font-mono);margin-top:10px}
+
+/* Footer */
+.card-footer{
+  margin-top:24px;padding-top:20px;
+  border-top:1px solid rgba(255,255,255,0.07);
+  text-align:center;
+}
+.footer-text{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.footer-link{color:var(--blurple-light);text-decoration:none;transition:color 0.2s}
+.footer-link:hover{color:var(--cyan)}
+.by-coggins{
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  margin-top:10px;
+  background:linear-gradient(135deg,var(--text-muted),var(--blurple-light));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ── FLOATING ELEMENTS ── */
+.float-el{
+  position:fixed;pointer-events:none;z-index:3;
+  font-family:var(--font-mono);font-size:11px;
+  color:rgba(88,101,242,0.35);
+  animation:float 6s ease-in-out infinite;
+}
+.float-el:nth-child(2){animation-delay:-2s;color:rgba(0,212,255,0.25)}
+.float-el:nth-child(3){animation-delay:-4s;color:rgba(235,69,158,0.2)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* Responsive */
+@media(max-width:860px){
+  .brand-side,.gateway-div{display:none}
+  .gateway{align-items:center}
+  .login-card{max-width:420px}
+}
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div class="noise"></div>
+<div class="grid-overlay"></div>
+
+<!-- Floating code decorations -->
+<div class="float-el" style="top:15%;left:8%">{"role":"admin"}</div>
+<div class="float-el" style="top:70%;left:12%">connect() →</div>
+<div class="float-el" style="top:25%;right:8%">⌘ UCC/v6.1</div>
+<div class="float-el" style="bottom:20%;right:10%">encrypted_✓</div>
+
+<div class="gateway">
+  <!-- BRAND SIDE -->
+  <div class="brand-side">
+    <div class="brand-logo">
+      <div class="brand-icon">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <circle cx="20" cy="20" r="12" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/>
+          <circle cx="20" cy="20" r="6" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/>
+          <path d="M20 8v4M20 28v4M8 20h4M28 20h4" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M11.5 11.5l2.8 2.8M25.7 25.7l2.8 2.8M11.5 28.5l2.8-2.8M25.7 14.3l2.8-2.8" stroke="rgba(0,212,255,0.5)" stroke-width="1" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Universal Chat Core</div>
+        <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);letter-spacing:0.15em;margin-top:2px">BY COGGINS · v6.1</div>
+      </div>
+    </div>
+
+    <div class="brand-tagline">
+      Your world.<br>
+      <span class="hl">Connected.</span>
+    </div>
+
+    <div class="brand-desc">
+      Mentorship, community, and faith — all in one radiant platform. Join cells, find mentors, and share your journey through the Vortex.
+    </div>
+
+    <div class="brand-stats">
+      <div class="stat"><div class="stat-num">12K+</div><div class="stat-lbl">Members</div></div>
+      <div class="stat"><div class="stat-num">340+</div><div class="stat-lbl">Cells</div></div>
+      <div class="stat"><div class="stat-num">80+</div><div class="stat-lbl">Mentors</div></div>
+      <div class="stat"><div class="stat-num">99.9%</div><div class="stat-lbl">Uptime</div></div>
+    </div>
+
+    <div class="feature-pills">
+      <div class="pill"><div class="pill-dot"></div> Real-time Chat</div>
+      <div class="pill"><div class="pill-dot" style="background:var(--blurple-light);animation-delay:.5s"></div> Mentorship</div>
+      <div class="pill"><div class="pill-dot" style="background:var(--cyan);animation-delay:1s"></div> Vortex Feed</div>
+      <div class="pill"><div class="pill-dot" style="background:var(--pink);animation-delay:1.5s"></div> Cell Groups</div>
+    </div>
+  </div>
+
+  <div class="gateway-div"></div>
+
+  <!-- LOGIN CARD -->
+  <div class="login-card">
+    <div class="card-header">
+      <div class="card-title">Welcome back ✦</div>
+      <div class="card-sub">// Sign in to enter the core</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab on" onclick="switchTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Create Account</button>
+    </div>
+
+    <div id="loginForm">
+      <div class="field">
+        <label class="field-label">Username or Gmail</label>
+        <div class="field-wrap">
+          <input class="field-input" id="loginEmail" type="text" placeholder="you@gmail.com or @username" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <input class="field-input has-r" id="loginPass" type="password" placeholder="••••••••••••" autocomplete="current-password">
+          <span class="field-ico" onclick="togglePw('loginPass',this)">👁</span>
+        </div>
+      </div>
+      <button class="btn-signup" onclick="handleLogin()">⚡ Sign In</button>
+    </div>
+
+    <div id="signupForm" style="display:none">
+      <div class="field">
+        <label class="field-label">Display Name</label>
+        <input class="field-input" id="signupName" type="text" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label class="field-label">Gmail Address</label>
+        <input class="field-input" id="signupEmail" type="email" placeholder="you@gmail.com">
+      </div>
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <input class="field-input has-r" id="signupPass" type="password" placeholder="Min 8 characters">
+          <span class="field-ico" onclick="togglePw('signupPass',this)">👁</span>
+        </div>
+      </div>
+      <button class="btn-signup" onclick="handleSignup()">🚀 Create Account</button>
+    </div>
+
+    <div class="or-div">or continue with</div>
+
+    <button class="btn-google" onclick="handleGoogle()">
+      <svg class="google-icon" viewBox="0 0 24 24">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      Sign in with Google
+    </button>
+
+    <div class="auth-err" id="authErr"></div>
+
+    <div class="card-footer">
+      <div class="footer-text">
+        By signing in you agree to our
+        <a href="#" class="footer-link">Terms</a> &amp;
+        <a href="#" class="footer-link">Privacy Policy</a>
+      </div>
+      <div class="by-coggins">✦ By Coggins</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STARFIELD ──
+(function initStars(){
+  const canvas=document.createElement('canvas');
+  const sf=document.getElementById('starfield');
+  canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%';
+  sf.appendChild(canvas);
+  const ctx=canvas.getContext('2d');
+  let W,H,stars=[],t=0;
+  function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;buildStars();}
+  function buildStars(){stars=[];for(let i=0;i<320;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+0.2,a:Math.random()*.9+.1,tp:Math.random()*Math.PI*2,ts:Math.random()*.025+.004,d:(Math.random()-.5)*.06,c:Math.random()<.12?'cyan':Math.random()<.08?'blurple':'white'});}
+  function draw(){ctx.clearRect(0,0,W,H);t+=.016;
+    // Milky Way band
+    const g=ctx.createLinearGradient(0,H*.15,W*.85,H*.85);
+    g.addColorStop(0,'transparent');g.addColorStop(.4,'rgba(88,101,242,0.04)');g.addColorStop(.6,'rgba(0,212,255,0.03)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{s.tp+=s.ts;const tw=(Math.sin(s.tp)+1)*.5;const al=s.a*(.35+.65*tw);
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=s.c==='cyan'?`rgba(0,212,255,${al*.7})`:s.c==='blurple'?`rgba(114,137,218,${al*.6})`:`rgba(255,255,255,${al})`;ctx.fill();
+      if(s.r>1.1){const gr=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*6);gr.addColorStop(0,`rgba(255,255,255,${al*.25})`);gr.addColorStop(1,'transparent');ctx.beginPath();ctx.arc(s.x,s.y,s.r*6,0,Math.PI*2);ctx.fillStyle=gr;ctx.fill();}
+      s.x+=s.d;if(s.x<0)s.x=W;if(s.x>W)s.x=0;});
+    requestAnimationFrame(draw);}
+  window.addEventListener('resize',resize);resize();draw();
+})();
+
+// ── AUTH LOGIC ──
+let mode='login';
+function switchTab(m){
+  mode=m;
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('on',(i===0&&m==='login')||(i===1&&m==='signup')));
+  document.getElementById('loginForm').style.display=m==='login'?'block':'none';
+  document.getElementById('signupForm').style.display=m==='signup'?'block':'none';
+  document.getElementById('authErr').textContent='';
+}
+function togglePw(id,icon){const inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password';icon.textContent=inp.type==='password'?'👁':'🙈';}
+function handleLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const pass=document.getElementById('loginPass').value;
+  const err=document.getElementById('authErr');
+  if(!email||!pass){err.textContent='⚠ Please fill in all fields.';return;}
+  // Store mock user and go to discovery
+  localStorage.setItem('ucc_user',JSON.stringify({name:email.split('@')[0]||email,email:email,uid:Date.now().toString()}));
+  window.location.href='discovery.html';
+}
+function handleSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const pass=document.getElementById('signupPass').value;
+  const err=document.getElementById('authErr');
+  if(!name||!email||!pass){err.textContent='⚠ Please fill in all fields.';return;}
+  if(pass.length<8){err.textContent='⚠ Password must be at least 8 characters.';return;}
+  localStorage.setItem('ucc_user',JSON.stringify({name,email,uid:Date.now().toString()}));
+  window.location.href='discovery.html';
+}
+function handleGoogle(){
+  // Mock Google sign in
+  const mockUser={name:'Google User',email:'user@gmail.com',uid:'google_'+Date.now()};
+  localStorage.setItem('ucc_user',JSON.stringify(mockUser));
+  window.location.href='discovery.html';
+}
+// Enter key
+document.addEventListener('keydown',e=>{if(e.key==='Enter')(mode==='login'?handleLogin:handleSignup)();});
+// Check if already logged in
+if(localStorage.getItem('ucc_user')&&location.href.includes('index')){}// stay
+</script>
+</body>
+</html>

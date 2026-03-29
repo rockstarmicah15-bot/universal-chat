@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC — Mentorship Schools</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.content{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-secondary)}
+.top-bar{background:rgba(30,31,34,0.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.07);padding:0 32px;flex-shrink:0}
+.top-bar-inner{display:flex;align-items:center;gap:0;height:56px}
+.top-tab{padding:0 22px;height:100%;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:var(--text-muted);border-bottom:2px solid transparent;transition:all .22s;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--font-body)}
+.top-tab.on{color:var(--text-primary);border-bottom-color:var(--blurple)}
+.top-tab:hover{color:var(--text-primary)}
+.page-body{flex:1;overflow-y:auto;padding:32px}
+.srch-bar{position:relative;max-width:500px;margin-bottom:28px}
+.srch-bar input{width:100%;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.09);border-radius:12px;padding:13px 16px 13px 46px;font-size:15px;color:var(--text-primary);outline:none;font-family:var(--font-body);transition:all .3s}
+.srch-bar input:focus{border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,0.18)}
+.srch-bar .s-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:17px;color:var(--text-muted)}
+.school-card{display:flex;align-items:center;gap:16px;padding:18px 20px;background:rgba(43,45,49,0.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.07);border-radius:16px;cursor:pointer;transition:all .22s var(--ease-back);text-decoration:none;color:inherit;margin-bottom:10px;animation:slideUp .4s var(--ease) both}
+.school-card:hover{transform:translateX(6px) translateY(-2px);border-color:rgba(88,101,242,0.35);box-shadow:0 12px 40px rgba(0,0,0,0.3),0 0 20px rgba(88,101,242,0.08)}
+.school-av{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--blurple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;position:relative;box-shadow:0 4px 16px rgba(88,101,242,0.3)}
+.school-info{flex:1}
+.school-name{font-family:var(--font-display);font-size:17px;font-weight:700;margin-bottom:4px}
+.school-email{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:8px}
+.school-meta{display:flex;align-items:center;gap:10px}
+.mentor-card{display:flex;align-items:center;gap:16px;padding:16px 20px;background:rgba(43,45,49,0.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.07);border-radius:14px;margin-bottom:10px;animation:slideUp .4s var(--ease) both;transition:all .2s}
+.mentor-card:hover{border-color:rgba(88,101,242,0.3);transform:translateX(4px)}
+.mentor-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--blurple),var(--pink));display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;font-family:var(--font-display);flex-shrink:0;box-shadow:0 4px 14px rgba(88,101,242,0.25)}
+.mentor-info{flex:1}
+.mentor-name{font-size:15px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:8px}
+.mentor-email{font-size:12px;color:var(--text-muted);font-family:var(--font-mono)}
+.school-empty{text-align:center;padding:60px 20px;color:var(--text-muted);font-family:var(--font-mono)}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div id="toast"></div>
+<div class="app-shell">
+  <nav class="nav-rail">
+    <a href="index.html" class="nav-logo"><svg width="26" height="26" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M20 9v3M20 28v3M9 20h3M28 20h3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <div class="nav-sep"></div>
+    <a href="discovery.html" class="nav-item" data-tooltip="Discovery">🌐</a>
+    <a href="schools.html" class="nav-item active" data-tooltip="Mentorship">🎓</a>
+    <a href="vortex.html" class="nav-item" data-tooltip="Vortex">⚡</a>
+    <a href="church.html" class="nav-item" data-tooltip="Cell Chat">⛪</a>
+    <div class="nav-sep"></div>
+    <div class="nav-bottom">
+      <a href="settings.html" class="nav-item" data-tooltip="Settings">⚙️</a>
+      <div class="nav-avatar" id="navAv">G<div class="nav-status"></div></div>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="top-bar">
+      <div class="top-bar-inner">
+        <button class="top-tab on" onclick="swTab('home',this)" id="tab-home">🏠 Home</button>
+        <button class="top-tab" onclick="swTab('group',this)" id="tab-group">👥 Group Mentors</button>
+        <button class="top-tab" onclick="swTab('mentors',this)" id="tab-mentors">🎓 Mentors</button>
+      </div>
+    </div>
+    <div class="page-body">
+      <!-- HOME TAB -->
+      <div id="view-home">
+        <div style="font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:4px">Mentorship Schools</div>
+        <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:13px;margin-bottom:24px">// Tap a school to explore its mentors</div>
+        <div class="srch-bar">
+          <span class="s-ico">🔍</span>
+          <input id="schoolSearch" placeholder="Type in the name of the school…" oninput="filterSchools(this.value)">
+        </div>
+        <div id="schoolList"></div>
+      </div>
+      <!-- GROUP MENTORS TAB -->
+      <div id="view-group" style="display:none">
+        <div style="font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:4px">Group Mentors</div>
+        <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:13px;margin-bottom:24px">// Mentors leading group sessions</div>
+        <div id="groupMentorList"></div>
+      </div>
+      <!-- MENTORS TAB -->
+      <div id="view-mentors" style="display:none">
+        <div style="font-family:var(--font-display);font-size:28px;font-weight:800;margin-bottom:4px">All Mentors</div>
+        <div style="color:var(--text-muted);font-family:var(--font-mono);font-size:13px;margin-bottom:24px">// Browse individual mentors</div>
+        <div class="srch-bar">
+          <span class="s-ico">🔍</span>
+          <input id="mentorSearch" placeholder="Search by mentor name…" oninput="filterMentors(this.value)">
+        </div>
+        <div id="mentorList"></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+const SCHOOLS=[
+  {id:'kingdom',name:'Kingdom School',emoji:'👑',email:'kingdom@ucc.com',mentors:8,tags:['Leadership','Theology'],desc:'Advanced kingdom principles'},
+  {id:'prophetic',name:'Prophetic School',emoji:'🔮',email:'prophetic@ucc.com',mentors:5,tags:['Prophecy','Intercession'],desc:'Prophetic gifts training'},
+  {id:'evangelism',name:'Evangelism School',emoji:'📢',email:'evangelism@ucc.com',mentors:11,tags:['Outreach','Missions'],desc:'World missions preparation'},
+  {id:'worship',name:'Worship Academy',emoji:'🎵',email:'worship@ucc.com',mentors:7,tags:['Music','Arts'],desc:'Musical excellence in ministry'},
+  {id:'prayer',name:'Prayer Institute',emoji:'🙏',email:'prayer@ucc.com',mentors:6,tags:['Intercession','Fasting'],desc:'Deep prayer and intercession'},
+  {id:'leadership',name:'Leadership College',emoji:'🏛️',email:'leaders@ucc.com',mentors:9,tags:['Management','Strategy'],desc:'Developing servant leaders'},
+];
+const ALL_MENTORS=[
+  {name:'Pastor James',email:'pastor.james@ucc.com',school:'Kingdom School',role:'Lead Mentor',assigned:true,emoji:'👨‍💼'},
+  {name:'Apostle Sarah',email:'sarah.k@ucc.com',school:'Prophetic School',role:'Group Mentor',assigned:true,emoji:'👩‍💼'},
+  {name:'Bro. Michael',email:'mike@ucc.com',school:'Evangelism School',role:'Mentor',assigned:false,emoji:'👦'},
+  {name:'Sis. Grace',email:'grace@ucc.com',school:'Worship Academy',role:'Mentor',assigned:true,emoji:'👩'},
+  {name:'Elder David',email:'david@ucc.com',school:'Kingdom School',role:'Senior Mentor',assigned:false,emoji:'👴'},
+  {name:'Deacon Ruth',email:'ruth@ucc.com',school:'Prayer Institute',role:'Group Mentor',assigned:true,emoji:'👩‍🦱'},
+  {name:'Prophet Joel',email:'joel@ucc.com',school:'Prophetic School',role:'Lead Mentor',assigned:true,emoji:'👨'},
+  {name:'Sis. Mary',email:'mary@ucc.com',school:'Leadership College',role:'Mentor',assigned:false,emoji:'👩‍🦳'},
+];
+
+function renderSchools(data){
+  document.getElementById('schoolList').innerHTML=data.map((s,i)=>`
+    <a href="mentors.html?school=${s.id}" class="school-card" style="animation-delay:${i*.06}s">
+      <div class="school-av">${s.emoji}</div>
+      <div class="school-info">
+        <div class="school-name">${s.name}</div>
+        <div class="school-email">✉ ${s.email}</div>
+        <div class="school-meta">
+          <span class="badge badge-blurple">👥 ${s.mentors} mentors</span>
+          ${s.tags.map(t=>`<span class="badge badge-cyan" style="font-size:10px">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div style="color:var(--text-muted);font-size:20px">→</div>
+    </a>`).join('');
+}
+function renderMentors(data,elId){
+  document.getElementById(elId).innerHTML=data.map((m,i)=>`
+    <div class="mentor-card" style="animation-delay:${i*.06}s">
+      <div class="mentor-av">${m.emoji}</div>
+      <div class="mentor-info">
+        <div class="mentor-name">${m.name} ${m.assigned?'<span class="badge badge-green">Assigned</span>':''}</div>
+        <div class="mentor-email">✉ ${m.email} · ${m.school}</div>
+      </div>
+      <span class="badge badge-blurple">${m.role}</span>
+    </div>`).join('');
+}
+renderSchools(SCHOOLS);
+renderMentors(ALL_MENTORS.filter(m=>m.role.includes('Group')),'groupMentorList');
+renderMentors(ALL_MENTORS,'mentorList');
+
+function filterSchools(q){const lq=q.toLowerCase();renderSchools(SCHOOLS.filter(s=>s.name.toLowerCase().includes(lq)||s.email.toLowerCase().includes(lq)));}
+function filterMentors(q){const lq=q.toLowerCase();renderMentors(ALL_MENTORS.filter(m=>m.name.toLowerCase().includes(lq)||m.email.toLowerCase().includes(lq)),'mentorList');}
+function swTab(id,btn){
+  ['home','group','mentors'].forEach(x=>{document.getElementById('view-'+x).style.display=x===id?'block':'none';document.getElementById('tab-'+x).classList.toggle('on',x===id);});
+}
+const u=JSON.parse(localStorage.getItem('ucc_user')||'null');
+if(u)document.getElementById('navAv').innerHTML=(u.name||'G')[0].toUpperCase()+'<div class="nav-status"></div>';
+</script>
+</body>
+</html>

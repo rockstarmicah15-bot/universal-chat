@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC — Discovery Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.content{flex:1;overflow-y:auto;background:var(--bg-secondary)}
+.hero{padding:60px 48px 48px;background:linear-gradient(135deg,rgba(88,101,242,0.15) 0%,rgba(0,212,255,0.08) 100%);border-bottom:1px solid rgba(255,255,255,0.07);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 50%,rgba(0,212,255,0.08),transparent 60%)}
+.hero-title{font-family:var(--font-display);font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:16px}
+.hero-title .hl{background:linear-gradient(135deg,var(--cyan),var(--blurple-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:18px;color:var(--text-secondary);margin-bottom:32px;max-width:500px}
+.search-hero{display:flex;gap:12px;max-width:580px}
+.search-hero input{flex:1;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:16px 20px 16px 48px;font-size:16px;color:var(--text-primary);outline:none;font-family:var(--font-body);transition:all .3s;backdrop-filter:blur(10px)}
+.search-hero input:focus{border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,0.2)}
+.search-wrap{position:relative;flex:1}.search-ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--text-muted);pointer-events:none}
+.hero-wave{position:absolute;bottom:-2px;left:0;right:0;height:40px;background:var(--bg-secondary);clip-path:ellipse(55% 100% at 50% 100%)}
+.body{padding:40px 48px}
+.section-title{font-family:var(--font-display);font-size:22px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+.section-sub{font-size:14px;color:var(--text-muted);margin-bottom:24px;font-family:var(--font-mono)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:48px}
+.disc-card{background:rgba(43,45,49,0.8);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.07);border-radius:18px;overflow:hidden;cursor:pointer;transition:all .25s var(--ease-back);position:relative;text-decoration:none;color:inherit;display:block}
+.disc-card:hover{transform:translateY(-6px);border-color:rgba(88,101,242,0.35);box-shadow:0 20px 50px rgba(0,0,0,0.4),0 0 30px rgba(88,101,242,0.12)}
+.disc-card-banner{height:100px;position:relative;overflow:hidden}
+.disc-card-av{width:52px;height:52px;border-radius:14px;border:3px solid var(--bg-secondary);position:absolute;bottom:-18px;left:16px;display:flex;align-items:center;justify-content:center;font-size:24px;background:linear-gradient(135deg,var(--blurple),var(--cyan));font-weight:700;color:#fff;font-family:var(--font-display)}
+.disc-card-body{padding:26px 16px 18px}
+.disc-card-name{font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:4px}
+.disc-card-sub{font-size:12px;color:var(--text-muted);font-family:var(--font-mono);margin-bottom:10px}
+.disc-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.disc-tag{padding:3px 9px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);border-radius:100px;font-size:11px;color:var(--text-secondary);font-family:var(--font-mono)}
+.disc-card-footer{display:flex;align-items:center;justify-content:space-between}
+.member-count{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:5px}
+.join-btn{padding:7px 16px;background:linear-gradient(135deg,var(--blurple),var(--blurple-dark));color:#fff;border:none;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--font-body);transition:all .18s}
+.join-btn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(88,101,242,0.4)}
+.quick-nav{display:flex;gap:12px;margin-bottom:36px;flex-wrap:wrap}
+.qnav{padding:10px 20px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:12px;font-size:13px;color:var(--text-secondary);cursor:pointer;transition:all .2s;text-decoration:none;display:flex;align-items:center;gap:8px;font-weight:500}
+.qnav:hover{background:rgba(88,101,242,0.15);border-color:rgba(88,101,242,0.3);color:var(--blurple-light);transform:translateY(-2px)}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div id="toast"></div>
+<div class="app-shell">
+  <nav class="nav-rail">
+    <a href="index.html" class="nav-logo" title="UCC">
+      <svg width="26" height="26" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M20 9v3M20 28v3M9 20h3M28 20h3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </a>
+    <div class="nav-sep"></div>
+    <a href="discovery.html" class="nav-item active" data-tooltip="Discovery">🌐</a>
+    <a href="schools.html" class="nav-item" data-tooltip="Mentorship">🎓</a>
+    <a href="vortex.html" class="nav-item" data-tooltip="Vortex">⚡</a>
+    <a href="church.html" class="nav-item" data-tooltip="Cell Chat">⛪</a>
+    <div class="nav-sep"></div>
+    <div class="nav-bottom">
+      <a href="settings.html" class="nav-item" data-tooltip="Settings">⚙️</a>
+      <div class="nav-avatar" id="navAv">G<div class="nav-status"></div></div>
+    </div>
+  </nav>
+  <main class="content">
+    <div class="hero">
+      <div class="hero-title">Find your<br><span class="hl">community</span></div>
+      <div class="hero-sub">Explore cells, schools, mentors, and connections across the Universal Chat Core.</div>
+      <div class="search-hero">
+        <div class="search-wrap">
+          <span class="search-ico">🔍</span>
+          <input id="heroSearch" placeholder="Search cells, mentors, schools…" oninput="filterCards(this.value)">
+        </div>
+        <button class="btn btn-cyan btn-lg" onclick="filterCards(document.getElementById('heroSearch').value)">Search</button>
+      </div>
+      <div class="hero-wave"></div>
+    </div>
+    <div class="body">
+      <div class="quick-nav">
+        <a href="schools.html" class="qnav">🎓 Browse Schools</a>
+        <a href="mentors.html" class="qnav">👤 Find Mentors</a>
+        <a href="vortex.html" class="qnav">⚡ Vortex Feed</a>
+        <a href="church.html" class="qnav">⛪ Cell Chats</a>
+        <a href="#" class="qnav" onclick="toast('Events coming soon!');return false">📅 Upcoming Events</a>
+      </div>
+      <div class="section-title">🔥 Recommended Cells <span class="badge badge-green" style="font-size:11px">Live</span></div>
+      <div class="section-sub">// Popular church cells accepting new members</div>
+      <div class="card-grid" id="cellGrid"></div>
+      <div class="section-title">🎓 Mentorship Schools</div>
+      <div class="section-sub">// Structured learning and growth communities</div>
+      <div class="card-grid" id="schoolGrid"></div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+const CELLS=[
+  {name:'Alpha Cell',emoji:'🔥',members:24,tags:['Youth','Worship','Growth'],banner:'linear-gradient(135deg,#5865f2,#eb459e)',desc:'Dynamic youth cell focused on praise'},
+  {name:'Grace Cell',emoji:'🕊️',members:18,tags:['Prayer','Community'],banner:'linear-gradient(135deg,#00d4ff,#3ba55c)',desc:'Spirit-filled prayer community'},
+  {name:'Omega Cell',emoji:'⚡',members:31,tags:['Leadership','Mentors','Teen'],banner:'linear-gradient(135deg,#faa61a,#ed4245)',desc:'Raising the next generation of leaders'},
+  {name:'Hope Cell',emoji:'🌟',members:15,tags:['Family','Support'],banner:'linear-gradient(135deg,#eb459e,#5865f2)',desc:'A family-centered community of hope'},
+  {name:'Faith Cell',emoji:'🙏',members:22,tags:['Bible Study','Young Adults'],banner:'linear-gradient(135deg,#3ba55c,#00d4ff)',desc:'Deep scripture study and fellowship'},
+  {name:'Zion Cell',emoji:'🏔️',members:28,tags:['Worship','Arts','Creative'],banner:'linear-gradient(135deg,#9b59b6,#5865f2)',desc:'Where creativity meets faith'},
+];
+const SCHOOLS=[
+  {name:'Kingdom School',emoji:'👑',members:45,tags:['Leadership','Theology'],banner:'linear-gradient(135deg,#faa61a,#5865f2)',desc:'Advanced kingdom principles and leadership'},
+  {name:'Prophetic School',emoji:'🔮',members:33,tags:['Prophecy','Intercession'],banner:'linear-gradient(135deg,#00d4ff,#eb459e)',desc:'Prophetic gifts and intercession training'},
+  {name:'Evangelism School',emoji:'📢',members:56,tags:['Outreach','Missions'],banner:'linear-gradient(135deg,#ed4245,#faa61a)',desc:'Equipping believers for world missions'},
+  {name:'Worship Academy',emoji:'🎵',members:41,tags:['Music','Arts','Worship'],banner:'linear-gradient(135deg,#eb459e,#3ba55c)',desc:'Excellence in musical worship ministry'},
+];
+
+function buildGrid(data,gridId,link){
+  const grid=document.getElementById(gridId);
+  grid.innerHTML=data.map((d,i)=>`
+    <a href="${link}" class="disc-card anim-slide-up delay-${(i%5)+1}" style="animation-delay:${i*.07}s">
+      <div class="disc-card-banner" style="background:${d.banner}">
+        <div style="position:absolute;inset:0;opacity:.3;background:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2220%22 cy=%2220%22 r=%2215%22 fill=%22rgba(255,255,255,0.1)%22/><circle cx=%2280%22 cy=%2270%22 r=%2220%22 fill=%22rgba(255,255,255,0.08)%22/></svg>')"></div>
+        <div class="disc-card-av">${d.emoji}</div>
+      </div>
+      <div class="disc-card-body">
+        <div class="disc-card-name">${d.name}</div>
+        <div class="disc-card-sub">${d.desc}</div>
+        <div class="disc-card-tags">${d.tags.map(t=>`<span class="disc-tag">${t}</span>`).join('')}</div>
+        <div class="disc-card-footer">
+          <div class="member-count">👥 ${d.members} members</div>
+          <button class="join-btn" onclick="event.preventDefault();toast('Joining ${d.name}…','suc')">Join</button>
+        </div>
+      </div>
+    </a>`).join('');
+}
+buildGrid(CELLS,'cellGrid','church.html');
+buildGrid(SCHOOLS,'schoolGrid','schools.html');
+
+function filterCards(q){
+  const lq=q.toLowerCase();
+  document.querySelectorAll('.disc-card').forEach(c=>{
+    const t=c.textContent.toLowerCase();
+    c.style.display=t.includes(lq)?'':'none';
+  });
+}
+
+// Update nav avatar
+const u=JSON.parse(localStorage.getItem('ucc_user')||'null');
+if(u)document.getElementById('navAv').innerHTML=(u.name||'G')[0].toUpperCase()+'<div class="nav-status"></div>';
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UCC — Cell Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+.content{flex:1;display:flex;overflow:hidden;background:var(--bg-secondary)}
+/* Cell List */
+.cell-list{width:280px;background:rgba(30,31,34,0.95);backdrop-filter:blur(20px);border-right:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;flex-shrink:0}
+.cl-hdr{padding:20px 16px 14px;border-bottom:1px solid rgba(255,255,255,0.07)}
+.cl-title{font-family:var(--font-display);font-size:18px;font-weight:700;margin-bottom:4px;background:linear-gradient(135deg,var(--cyan),var(--blurple-light));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cl-sub{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.cl-scroll{flex:1;overflow-y:auto;padding:10px 8px}
+.cell-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;cursor:pointer;transition:all .2s;margin-bottom:4px}
+.cell-item:hover{background:var(--bg-hover)}
+.cell-item.active{background:rgba(88,101,242,0.2);border:1px solid rgba(88,101,242,0.3)}
+.cell-ico{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--blurple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.cell-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.cell-preview{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.unread-dot{width:8px;height:8px;border-radius:50%;background:var(--blurple);flex-shrink:0;margin-left:auto}
+/* Chat area */
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.chat-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid rgba(255,255,255,0.07);background:rgba(30,31,34,0.8);backdrop-filter:blur(20px);flex-shrink:0}
+.chat-hdr-left{display:flex;align-items:center;gap:12px}
+.chat-ico{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--blurple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:18px}
+.chat-name{font-family:var(--font-display);font-size:16px;font-weight:700}
+.chat-sub{font-size:11px;color:var(--text-muted);font-family:var(--font-mono)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:3px}
+.msg-grp{display:flex;flex-direction:column}
+.msg-grp.me{align-items:flex-end}
+.msg-sender{font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:4px;padding:0 10px;display:flex;align-items:center;gap:8px;font-family:var(--font-mono)}
+.msg-bub{padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.55;max-width:68%;animation:slideUp .28s var(--ease) both;word-break:break-word}
+.msg-grp.me .msg-bub{background:linear-gradient(135deg,rgba(88,101,242,0.4),rgba(88,101,242,0.2));border:1px solid rgba(88,101,242,0.35);color:var(--text-primary);border-bottom-right-radius:4px}
+.msg-grp.them .msg-bub{background:rgba(43,45,49,0.9);border:1px solid rgba(255,255,255,0.07);color:var(--text-primary);border-bottom-left-radius:4px}
+.msg-grp.me .msg-bub.papa{box-shadow:var(--glow-cyan)}
+.msg-time{font-size:10px;color:var(--text-muted);font-family:var(--font-mono);margin-top:4px;padding:0 4px}
+.msg-grp.me .msg-time{text-align:right}
+/* Composer */
+.chat-cmp{padding:10px 20px 16px;border-top:1px solid rgba(255,255,255,0.07);background:rgba(30,31,34,0.9);flex-shrink:0}
+.cmp-box{display:flex;align-items:flex-end;gap:10px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.09);border-radius:14px;padding:4px 4px 4px 16px;transition:border-color .3s}
+.cmp-box:focus-within{border-color:var(--blurple);box-shadow:0 0 0 3px rgba(88,101,242,0.15)}
+.cmp-in{flex:1;background:none;border:none;outline:none;font-size:14px;color:var(--text-primary);padding:9px 0;font-family:var(--font-body);resize:none;max-height:100px;overflow-y:auto}
+.cmp-in::placeholder{color:rgba(128,132,142,0.7)}
+.cmp-send{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--blurple),var(--blurple-dark));border:none;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s var(--ease-back);flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,0.4)}
+.cmp-send:hover{transform:translateY(-2px) scale(1.06);box-shadow:0 6px 0 rgba(0,0,0,0.4)}
+.cmp-send:active{transform:translateY(1px)}
+/* Members sidebar */
+.mbr-panel{width:220px;background:rgba(30,31,34,0.95);backdrop-filter:blur(20px);border-left:1px solid rgba(255,255,255,0.07);display:flex;flex-direction:column;flex-shrink:0}
+.mbr-hdr{padding:16px 14px 10px;border-bottom:1px solid rgba(255,255,255,0.07);font-family:var(--font-display);font-size:14px;font-weight:700}
+.mbr-scroll{flex:1;overflow-y:auto;padding:8px 10px}
+.mbr-sec{font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--text-muted);font-family:var(--font-mono);padding:8px 6px 5px}
+.mbr-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:9px;transition:.17s;cursor:pointer}
+.mbr-item:hover{background:var(--bg-hover)}
+.mbr-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blurple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;font-family:var(--font-display);flex-shrink:0;position:relative}
+.mbr-name{font-size:12px;color:var(--text-secondary)}
+.mbr-role-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.welcome-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--text-muted);text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div id="toast"></div>
+<div class="app-shell">
+  <nav class="nav-rail">
+    <a href="index.html" class="nav-logo"><svg width="26" height="26" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="rgba(255,255,255,0.9)" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="rgba(0,212,255,0.6)" stroke="rgba(255,255,255,0.8)" stroke-width="1"/><path d="M20 9v3M20 28v3M9 20h3M28 20h3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <div class="nav-sep"></div>
+    <a href="discovery.html" class="nav-item" data-tooltip="Discovery">🌐</a>
+    <a href="schools.html" class="nav-item" data-tooltip="Mentorship">🎓</a>
+    <a href="vortex.html" class="nav-item" data-tooltip="Vortex">⚡</a>
+    <a href="church.html" class="nav-item active" data-tooltip="Cell Chat">⛪</a>
+    <div class="nav-sep"></div>
+    <div class="nav-bottom">
+      <a href="settings.html" class="nav-item" data-tooltip="Settings">⚙️</a>
+      <div class="nav-avatar" id="navAv">G<div class="nav-status"></div></div>
+    </div>
+  </nav>
+  <main class="content">
+    <!-- CELL LIST -->
+    <div class="cell-list">
+      <div class="cl-hdr">
+        <div class="cl-title">⛪ Cell Chat</div>
+        <div class="cl-sub">// Welcome to Cell Chat</div>
+      </div>
+      <div class="cl-scroll" id="cellList"></div>
+    </div>
+    <!-- CHAT AREA -->
+    <div class="chat-area" id="chatArea">
+      <div class="welcome-state">
+        <div style="font-size:56px;margin-bottom:16px">⛪</div>
+        <div style="font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text-primary);margin-bottom:8px">Welcome to Cell Chat</div>
+        <div style="font-size:14px;font-family:var(--font-mono)">Select a cell to start chatting</div>
+      </div>
+    </div>
+    <!-- MEMBERS PANEL -->
+    <div class="mbr-panel" id="mbrPanel">
+      <div class="mbr-hdr">Members</div>
+      <div class="mbr-scroll" id="mbrList"></div>
+    </div>
+  </main>
+</div>
+<script src="shared.js"></script>
+<script>
+const CELLS=[
+  {id:'alpha',name:'Alpha Cell',emoji:'🔥',members:[{name:'Pastor James',role:'papa',emoji:'👨‍💼'},{name:'Mama Grace',role:'mama',emoji:'👩'},{name:'John',role:'member',emoji:'👦'},{name:'Sarah',role:'member',emoji:'👩‍🦱'},{name:'Mike',role:'member',emoji:'🧑'},{name:'Rachel',role:'member',emoji:'👩‍🦰'}]},
+  {id:'grace',name:'Grace Cell',emoji:'🕊️',members:[{name:'Elder David',role:'papa',emoji:'👴'},{name:'Ruth',role:'mama',emoji:'👩‍🦳'},{name:'Luke',role:'member',emoji:'👦'},{name:'Esther',role:'member',emoji:'👧'}]},
+  {id:'omega',name:'Omega Cell',emoji:'⚡',members:[{name:'Apostle Peter',role:'papa',emoji:'👨‍💼'},{name:'Deacon Joy',role:'mama',emoji:'👩‍💼'},{name:'Daniel',role:'member',emoji:'🧑'},{name:'Abby',role:'member',emoji:'👩‍🦱'},{name:'Sam',role:'member',emoji:'👦'}]},
+  {id:'hope',name:'Hope Cell',emoji:'🌟',members:[{name:'Prophet Joel',role:'papa',emoji:'👨'},{name:'Sis. Mary',role:'mama',emoji:'👩‍🦳'},{name:'Timothy',role:'member',emoji:'👦'},{name:'Lydia',role:'member',emoji:'👩'}]},
+];
+const MOCK_MSGS={
+  alpha:[{me:false,sender:'Pastor James',text:'Good evening family! 🙏 How was everyone\'s day?',papa:true},{me:false,sender:'Sarah',text:'Blessed Pastor! Had a breakthrough in prayer today 🔥'},{me:true,sender:'You',text:'Evening everyone! Ready for tomorrow\'s session 💪'},{me:false,sender:'John',text:'Alpha cell rising! See you all Sunday ⚡'},{me:false,sender:'Pastor James',text:'That\'s what I love to hear! Come ready to receive!',papa:true}],
+  grace:[{me:false,sender:'Elder David',text:'Shalom family! Prayer meeting at 7pm Friday',papa:true},{me:false,sender:'Luke',text:'I\'ll be there Elder! Bringing two friends 🙌'},{me:true,sender:'You',text:'Count me in! 🙏'}],
+  omega:[{me:false,sender:'Apostle Peter',text:'Warrior cell! Who completed the fast this week? 🔥',papa:true},{me:false,sender:'Daniel',text:'I did Apostle! 3 days 💪'},{me:true,sender:'You',text:'Working on it… almost at day 2! 💪'}],
+};
+let activeCellId=null;
+function buildCellList(){
+  document.getElementById('cellList').innerHTML=CELLS.map(c=>`
+    <div class="cell-item${activeCellId===c.id?' active':''}" onclick="openCell('${c.id}')">
+      <div class="cell-ico">${c.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="cell-name">${c.name}</div>
+        <div class="cell-preview">${MOCK_MSGS[c.id]?.[MOCK_MSGS[c.id].length-1]?.text||'No messages yet'}</div>
+      </div>
+      ${Math.random()>.5?'<div class="unread-dot"></div>':''}
+    </div>`).join('');
+}
+function openCell(id){
+  activeCellId=id;buildCellList();
+  const cell=CELLS.find(c=>c.id===id);
+  const msgs=MOCK_MSGS[id]||[];
+  document.getElementById('chatArea').innerHTML=`
+    <div class="chat-hdr">
+      <div class="chat-hdr-left">
+        <div class="chat-ico">${cell.emoji}</div>
+        <div><div class="chat-name">${cell.name}</div><div class="chat-sub">// ${cell.members.length} members · Tap to join</div></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="toast('Joined ${cell.name}!','suc')">Join Cell</button>
+    </div>
+    <div class="chat-msgs" id="msgs">${msgs.map((m,i)=>`
+      <div class="msg-grp ${m.me?'me':'them'}" style="animation-delay:${i*.04}s">
+        ${!m.me?`<div class="msg-sender">${m.papa?'<span class="glow-cell-papa">⭐ </span>':''}<span class="${m.papa?'glow-cell-papa':''}">${m.sender}</span></div>`:''}
+        <div class="msg-bub${m.papa&&!m.me?' papa':''}">${m.text}</div>
+        <div class="msg-time">${['2m','5m','7m','10m','12m'][i%5]} ago</div>
+      </div>`).join('')}
+    </div>
+    <div class="chat-cmp">
+      <div class="cmp-box">
+        <textarea class="cmp-in" rows="1" id="msgIn" placeholder="Message ${cell.name}…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+        <button class="cmp-send" onclick="sendMsg()">↑</button>
+      </div>
+    </div>`;
+  // Members panel
+  const papas=cell.members.filter(m=>m.role==='papa'||m.role==='mama');
+  const members=cell.members.filter(m=>m.role==='member');
+  document.getElementById('mbrList').innerHTML=`
+    <div class="mbr-sec">Cell Papa/Mama — ${papas.length}</div>
+    ${papas.map(m=>`<div class="mbr-item"><div class="mbr-av" style="background:linear-gradient(135deg,#00d4ff,#5865f2)">${m.emoji}</div><div class="mbr-name glow-cell-papa">${m.name}</div><div class="mbr-role-dot" style="background:var(--cyan)"></div></div>`).join('')}
+    <div class="mbr-sec">Members — ${members.length}</div>
+    ${members.map(m=>`<div class="mbr-item"><div class="mbr-av">${m.emoji}</div><div class="mbr-name">${m.name}</div><div class="mbr-role-dot" style="background:var(--green)"></div></div>`).join('')}`;
+  document.getElementById('msgs').scrollTop=9999;
+}
+function sendMsg(){
+  const inp=document.getElementById('msgIn');if(!inp)return;
+  const text=inp.value.trim();if(!text)return;
+  const msgs=document.getElementById('msgs');
+  const div=document.createElement('div');div.className='msg-grp me';
+  div.innerHTML=`<div class="msg-bub">${text}</div><div class="msg-time">just now · ✓✓</div>`;
+  msgs.appendChild(div);inp.value='';inp.style.height='auto';msgs.scrollTop=9999;
+}
+buildCellList();
+const u=JSON.parse(localStorage.getItem('ucc_user')||'null');
+if(u)document.getElementById('navAv').innerHTML=(u.name||'G')[0].toUpperCase()+'<div class="nav-status"></div>';
+</script>
+</body>
+</html>
